@@ -15,7 +15,10 @@ import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.GetCredentialUnknownException
 import androidx.credentials.exceptions.NoCredentialException
 import com.callocorp.oauthkit.TestPromise
+import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.JavaOnlyMap
+import com.facebook.react.bridge.ReadableMap
+import com.facebook.react.bridge.WritableMap
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import org.junit.Assert.assertEquals
@@ -27,6 +30,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mockito.mock
+import org.mockito.Mockito.mockStatic
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -38,6 +42,7 @@ class GoogleAuthTest {
   private lateinit var google: GoogleAuth
 
   private var credentialRequestCount = 0
+  private var credentialManagerFailure: RuntimeException? = null
   private lateinit var credentialRequest: GetCredentialRequest
   private lateinit var credentialCancellation: CancellationSignal
   private lateinit var credentialCallback: CredentialManagerCallback<GetCredentialResponse, GetCredentialException>
@@ -53,6 +58,10 @@ class GoogleAuthTest {
         credentialRequest = invocation.getArgument(1)
         credentialCancellation = invocation.getArgument(2)
         credentialCallback = invocation.getArgument(4)
+
+        credentialManagerFailure?.let { failure ->
+          throw failure
+        }
       }
 
       if (invocation.method.name == "clearCredentialStateAsync") {
@@ -115,6 +124,45 @@ class GoogleAuthTest {
     assertEquals("Ada", result.getString("givenName"))
     assertEquals("Lovelace", result.getString("familyName"))
     assertNull(result.getString("photoUrl"))
+  }
+
+  @Test
+  fun `resolves the Google credential and the nonce`() {
+    val promise = TestPromise()
+    val credential = GoogleIdTokenCredential.Builder()
+      .setId("ada@example.com")
+      .setIdToken(ID_TOKEN)
+      .build()
+
+    mockStatic(Arguments::class.java).use { arguments ->
+      arguments.`when`<WritableMap> { Arguments.createMap() }.thenAnswer { JavaOnlyMap() }
+
+      google.signIn(activity, createOptions(nonce = "server-nonce"), promise)
+      credentialCallback.onResult(GetCredentialResponse(credential))
+    }
+
+    val result = promise.value as ReadableMap
+
+    assertTrue(promise.resolved)
+    assertEquals(ID_TOKEN, result.getString("idToken"))
+    assertEquals("server-nonce", result.getString("nonce"))
+    assertEquals("ada@example.com", result.getString("email"))
+  }
+
+  @Test
+  fun `rejects and allows a new sign in when Credential Manager throws`() {
+    val promise = TestPromise()
+    credentialManagerFailure = IllegalStateException("provider unavailable")
+
+    google.signIn(activity, createOptions(), promise)
+
+    assertEquals("E_SIGN_IN_FAILED", promise.rejectionCode)
+    assertEquals("provider unavailable", promise.rejectionMessage)
+
+    credentialManagerFailure = null
+    google.signIn(activity, createOptions(), TestPromise())
+
+    assertEquals(2, credentialRequestCount)
   }
 
   @Test
@@ -191,7 +239,7 @@ class GoogleAuthTest {
     google.signIn(activity, createOptions(), promise)
     credentialCallback.onResult(GetCredentialResponse(CustomCredential("other.credential", Bundle())))
 
-    assertEquals("E_SIGN_IN_FAILED", promise.rejectionCode)
+    assertEquals("E_UNEXPECTED_CREDENTIAL", promise.rejectionCode)
     assertFalse(promise.resolved)
   }
 
@@ -203,7 +251,7 @@ class GoogleAuthTest {
     google.signIn(activity, createOptions(), promise)
     credentialCallback.onResult(GetCredentialResponse(credential))
 
-    assertEquals("E_SIGN_IN_FAILED", promise.rejectionCode)
+    assertEquals("E_INVALID_CREDENTIAL", promise.rejectionCode)
     assertFalse(promise.resolved)
   }
 

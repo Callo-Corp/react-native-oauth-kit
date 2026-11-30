@@ -132,15 +132,19 @@ public final class GoogleAuth: NSObject {
         return
       }
 
-      let nsError = error as NSError?
+      guard let error = error as NSError? else {
+        reject(OAuthKitError.invalidCredential, "Google returned no ID token")
 
-      if nsError?.domain == kGIDSignInErrorDomain && nsError?.code == GIDSignInError.canceled.rawValue {
+        return
+      }
+
+      if error.domain == kGIDSignInErrorDomain && error.code == GIDSignInError.canceled.rawValue {
         reject(OAuthKitError.cancelled, "Google sign in was cancelled")
 
         return
       }
 
-      reject(OAuthKitError.signInFailed, error?.localizedDescription ?? "Google sign in failed")
+      reject(OAuthKitError.signInFailed, error.localizedDescription)
     }
   }
 

@@ -149,16 +149,18 @@ account picker again. It does not sign the user out of your own backend.
 
 Rejections are `Error`s with a `code` property, typed as `OAuthKitErrorCode`:
 
-| Code                 | Meaning                                                                                                |
-| -------------------- | ------------------------------------------------------------------------------------------------------ |
-| `E_INVALID_ARGUMENT` | A required option is empty, or on iOS the reversed client ID URL scheme is missing.                    |
-| `E_IN_PROGRESS`      | Another sign in is still running.                                                                      |
-| `E_CANCELLED`        | The user closed the sign in.                                                                           |
-| `E_NO_CREDENTIAL`    | Android only: Credential Manager has no Google account to offer.                                       |
-| `E_NO_UI`            | There is no foreground Activity (Android) or presented view controller (iOS) to show the sign in from. |
-| `E_SIGN_IN_FAILED`   | Google refused the sign in. The message comes from Google, for example a client ID or SHA-1 mismatch.  |
-| `E_SIGN_OUT_FAILED`  | Android only: Credential Manager could not clear its state.                                            |
-| `E_UNSUPPORTED`      | The library was called on the web.                                                                     |
+| Code                      | Meaning                                                                                                                                         |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `E_INVALID_ARGUMENT`      | A required option is empty, or on iOS the reversed client ID URL scheme is missing.                                                             |
+| `E_IN_PROGRESS`           | Another sign in is still running.                                                                                                               |
+| `E_CANCELLED`             | The user closed the sign in.                                                                                                                    |
+| `E_NO_CREDENTIAL`         | Android only: Credential Manager has no Google account to offer.                                                                                |
+| `E_NO_UI`                 | There is no foreground Activity (Android) or presented view controller (iOS) to show the sign in from.                                          |
+| `E_UNEXPECTED_CREDENTIAL` | Android only: Credential Manager returned a credential that is not a Google ID token.                                                           |
+| `E_INVALID_CREDENTIAL`    | Google returned an ID token that cannot be read, or no ID token at all.                                                                         |
+| `E_SIGN_IN_FAILED`        | Google refused the sign in, or Credential Manager could not start it. The message comes from Google, for example a client ID or SHA-1 mismatch. |
+| `E_SIGN_OUT_FAILED`       | Android only: Credential Manager could not clear its state.                                                                                     |
+| `E_UNSUPPORTED`           | The library was called on the web.                                                                                                              |
 
 ## Troubleshooting
 

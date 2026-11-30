@@ -172,6 +172,14 @@ final class GoogleAuthTests: XCTestCase {
     XCTAssertEqual(rejection?.message, "invalid client")
   }
 
+  func testRejectsWithEInvalidCredentialWhenGoogleReturnsNoIdToken() {
+    signIn(createGoogleAuth())
+
+    completions.first?(nil, nil)
+
+    XCTAssertEqual(rejection?.code, "E_INVALID_CREDENTIAL")
+  }
+
   func testSignsOutFromGoogle() {
     createGoogleAuth().signOut()
 

@@ -63,53 +63,61 @@ class GoogleAuth(
     val cancellation = CancellationSignal()
     signInCancellation = cancellation
 
-    credentialManager.getCredentialAsync(
-      activity,
-      request,
-      cancellation,
-      ContextCompat.getMainExecutor(context),
-      object : CredentialManagerCallback<GetCredentialResponse, GetCredentialException> {
-        override fun onResult(result: GetCredentialResponse) {
-          signInCancellation = null
+    val callback = object : CredentialManagerCallback<GetCredentialResponse, GetCredentialException> {
+      override fun onResult(result: GetCredentialResponse) {
+        signInCancellation = null
 
-          val credential = result.credential
+        val credential = result.credential
 
-          if (credential !is CustomCredential ||
-            credential.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
-          ) {
-            promise.reject(OAuthKitError.SIGN_IN_FAILED, "Google returned an unexpected credential type")
+        if (credential !is CustomCredential ||
+          credential.type != GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+        ) {
+          promise.reject(OAuthKitError.UNEXPECTED_CREDENTIAL, "Google returned an unexpected credential type")
 
-            return
-          }
-
-          try {
-            val googleCredential = GoogleIdTokenCredential.createFrom(credential.data)
-
-            promise.resolve(writeGoogleSignInResult(googleCredential, nonce, Arguments.createMap()))
-          } catch (error: GoogleIdTokenParsingException) {
-            promise.reject(OAuthKitError.SIGN_IN_FAILED, "Google returned an invalid ID token", error)
-          }
+          return
         }
 
-        override fun onError(error: GetCredentialException) {
-          signInCancellation = null
+        try {
+          val googleCredential = GoogleIdTokenCredential.createFrom(credential.data)
 
-          when (error) {
-            is GetCredentialCancellationException -> {
-              promise.reject(OAuthKitError.CANCELLED, "Google sign in was cancelled", error)
-            }
+          promise.resolve(writeGoogleSignInResult(googleCredential, nonce, Arguments.createMap()))
+        } catch (error: GoogleIdTokenParsingException) {
+          promise.reject(OAuthKitError.INVALID_CREDENTIAL, "Google returned an invalid ID token", error)
+        }
+      }
 
-            is NoCredentialException -> {
-              promise.reject(OAuthKitError.NO_CREDENTIAL, "No Google account is available on this device", error)
-            }
+      override fun onError(error: GetCredentialException) {
+        signInCancellation = null
 
-            else -> {
-              promise.reject(OAuthKitError.SIGN_IN_FAILED, error.message ?: "Google sign in failed", error)
-            }
+        when (error) {
+          is GetCredentialCancellationException -> {
+            promise.reject(OAuthKitError.CANCELLED, "Google sign in was cancelled", error)
+          }
+
+          is NoCredentialException -> {
+            promise.reject(OAuthKitError.NO_CREDENTIAL, "No Google account is available on this device", error)
+          }
+
+          else -> {
+            promise.reject(OAuthKitError.SIGN_IN_FAILED, error.message ?: "Google sign in failed", error)
           }
         }
       }
-    )
+    }
+
+    try {
+      credentialManager.getCredentialAsync(
+        activity,
+        request,
+        cancellation,
+        ContextCompat.getMainExecutor(context),
+        callback
+      )
+    } catch (error: Exception) {
+      signInCancellation = null
+
+      promise.reject(OAuthKitError.SIGN_IN_FAILED, error.message ?: "Google sign in failed", error)
+    }
   }
 
   fun signOut(promise: Promise) {

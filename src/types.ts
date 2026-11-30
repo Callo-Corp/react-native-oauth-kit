@@ -14,6 +14,8 @@ export type OAuthKitErrorCode =
   | "E_CANCELLED"
   | "E_NO_CREDENTIAL"
   | "E_NO_UI"
+  | "E_UNEXPECTED_CREDENTIAL"
+  | "E_INVALID_CREDENTIAL"
   | "E_SIGN_IN_FAILED"
   | "E_SIGN_OUT_FAILED"
   | "E_UNSUPPORTED";
