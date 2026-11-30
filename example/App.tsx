@@ -33,7 +33,7 @@ function AppContent() {
   const [output, setOutput] = useState("Not signed in");
 
   async function signIn() {
-    if (!GOOGLE_WEB_CLIENT_ID) {
+    if (!GOOGLE_WEB_CLIENT_ID || GOOGLE_WEB_CLIENT_ID.startsWith("YOUR_")) {
       setOutput("Set GOOGLE_WEB_CLIENT_ID in example/.env (see .env.example)");
 
       return;
@@ -44,7 +44,7 @@ function AppContent() {
     try {
       const result = await OAuthKit.google.signIn({
         webClientId: GOOGLE_WEB_CLIENT_ID,
-        iosClientId: GOOGLE_IOS_CLIENT_ID || undefined,
+        iosClientId: GOOGLE_IOS_CLIENT_ID,
       });
 
       setOutput(JSON.stringify(result, null, 2));

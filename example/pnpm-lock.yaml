@@ -11,9 +11,6 @@ importers:
       '@callo-corp/react-native-oauth-kit':
         specifier: link:..
         version: link:..
-      '@react-native/new-app-screen':
-        specifier: 0.88.1
-        version: 0.88.1(@types/react@19.3.3)(react-native@0.88.1(@babel/core@7.29.16)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.16))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)
       react:
         specifier: 19.3.0
         version: 19.3.0
@@ -1023,17 +1020,6 @@ packages:
   '@react-native/metro-config@0.88.1':
     resolution: {integrity: sha512-Q0rKoC55HSOIc4j55lCOHpjIt/JkGQ66u2KsorfTC99LaRIez9UYJ/mhMwhjkZqGHq5Z4iBT6PCd4eQf35zdgQ==}
     engines: {node: ^22.13.0 || ^24.3.0 || >= 26.0.0}
-
-  '@react-native/new-app-screen@0.88.1':
-    resolution: {integrity: sha512-4ZJdlkeCiHlud2HyTVcDllu8svuHtZnalRTqa/1Dvs1/GDV70QmyvSDxtCfNiUfZKgLxa2YttDDq/1eij7awNQ==}
-    engines: {node: ^22.13.0 || ^24.3.0 || >= 26.0.0}
-    peerDependencies:
-      '@types/react': ^19.1.0
-      react: '*'
-      react-native: 0.88.1
-    peerDependenciesMeta:
-      '@types/react':
-        optional: true
 
   '@react-native/normalize-colors@0.88.1':
     resolution: {integrity: sha512-2SAKiLyZRf+peBLkhhJWGY5vC26w1Uj9QBgUZvjAnOxjgeEKUGBE5riPS0R7+YoqSrRL0w8ucwZB4M+vvy9HMg==}
@@ -4904,13 +4890,6 @@ snapshots:
       - bufferutil
       - supports-color
       - utf-8-validate
-
-  '@react-native/new-app-screen@0.88.1(@types/react@19.3.3)(react-native@0.88.1(@babel/core@7.29.16)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.16))(@types/react@19.3.3)(react@19.3.0))(react@19.3.0)':
-    dependencies:
-      react: 19.3.0
-      react-native: 0.88.1(@babel/core@7.29.16)(@react-native-community/cli@20.2.0(typescript@6.0.3))(@react-native/metro-config@0.88.1(@babel/core@7.29.16))(@types/react@19.3.3)(react@19.3.0)
-    optionalDependencies:
-      '@types/react': 19.3.3
 
   '@react-native/normalize-colors@0.88.1': {}
 
