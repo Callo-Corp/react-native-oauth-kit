@@ -1,5 +1,6 @@
 #import "RCTOAuthKit.h"
 
+#import <AuthenticationServices/AuthenticationServices.h>
 #import <React/RCTUtils.h>
 
 #if __has_include(<react_native_oauth_kit/react_native_oauth_kit-Swift.h>)
