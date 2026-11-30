@@ -11,8 +11,22 @@ and **Swift** on iOS.
 
 ## Installation
 
+Install the library:
+
 ```sh
-pnpm add github:Callo-Corp/react-native-oauth-kit#v<version>
+# npm
+npm install github:Callo-Corp/react-native-oauth-kit#v1.0.1
+
+# yarn
+yarn add github:Callo-Corp/react-native-oauth-kit#v1.0.1
+
+# pnpm
+pnpm add github:Callo-Corp/react-native-oauth-kit#v1.0.1
+```
+
+Then install the pods:
+
+```sh
 cd ios && bundle exec pod install
 ```
 
