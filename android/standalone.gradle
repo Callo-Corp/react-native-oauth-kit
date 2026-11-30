@@ -1,0 +1,27 @@
+import groovy.json.JsonSlurper
+
+buildscript {
+  repositories {
+    gradlePluginPortal()
+  }
+
+  dependencies {
+    classpath("com.diffplug.spotless:spotless-plugin-gradle:8.1.0")
+  }
+}
+
+apply plugin: com.diffplug.gradle.spotless.SpotlessPlugin
+
+def reactNativePackageJson = file("../node_modules/react-native/package.json")
+def reactNativeVersion = new JsonSlurper().parse(reactNativePackageJson).version
+
+dependencies {
+  implementation("com.facebook.react:react-android:${reactNativeVersion}")
+}
+
+spotless {
+  kotlin {
+    target("src/**/*.kt")
+    ktlint("1.7.1")
+  }
+}

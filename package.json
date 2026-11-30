@@ -1,0 +1,106 @@
+{
+  "name": "@callo-corp/react-native-oauth-kit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "OAuth sign in for React Native with support for multiple providers. TurboModule written in Kotlin (Android) and Swift (iOS).",
+  "type": "commonjs",
+  "main": "./dist/index.js",
+  "react-native": "./dist/index.js",
+  "browser": "./dist/index.web.js",
+  "types": "./types/index.d.ts",
+  "files": [
+    "android/build.gradle",
+    "android/src/main",
+    "dist",
+    "ios/*.swift",
+    "ios/*.h",
+    "ios/*.mm",
+    "types",
+    "LICENSE",
+    "react-native-oauth-kit.podspec"
+  ],
+  "scripts": {
+    "build": "rm -rf dist types && tsc -p tsconfig.build.json && node scripts/copy-codegen-spec.js",
+    "codegen": "pnpm run build && react-native codegen --path . --platform all --source library",
+    "prepare": "pnpm run build",
+    "test": "pnpm run test:ts && pnpm run typecheck",
+    "test:ts": "vitest run --config vitest.config.mts --coverage",
+    "test:android": "cd android && ./gradlew testDebugUnitTest",
+    "test:ios": "sh scripts/test-ios.sh",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --write \"**/*.{js,ts,tsx,json,css,md,html,yml,yaml}\" \"!coverage/**/*\" \"!example/pnpm-lock.yaml\" \"!pnpm-lock.yaml\" --ignore-path .gitignore",
+    "format:check": "prettier --check \"**/*.{js,ts,tsx,json,css,md,html,yml,yaml}\" \"!coverage/**/*\" \"!example/pnpm-lock.yaml\" \"!pnpm-lock.yaml\" --ignore-path .gitignore",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [
+    "react-native",
+    "react",
+    "oauth",
+    "oauth2",
+    "openid-connect",
+    "authentication",
+    "sign-in",
+    "social-login",
+    "pkce",
+    "turbo-module",
+    "new-architecture",
+    "kotlin",
+    "swift",
+    "android",
+    "ios",
+    "mobile",
+    "native-module"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Callo-Corp/react-native-oauth-kit.git"
+  },
+  "author": "Gabriel Logan",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/Callo-Corp/react-native-oauth-kit/issues"
+  },
+  "homepage": "https://github.com/Callo-Corp/react-native-oauth-kit#readme",
+  "peerDependencies": {
+    "react": ">=18.3.1",
+    "react-native": ">=0.76.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@react-native-community/cli": "^20.2.0",
+    "@react-native/codegen": "0.88.1",
+    "@react-native/gradle-plugin": "^0.88.1",
+    "@types/react": "^19.3.3",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.16.0",
+    "eslint-config-prettier": "^10.1.9",
+    "eslint-plugin-prettier": "^5.5.7",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-simple-import-sort": "^14.0.0",
+    "jiti": "^2.7.0",
+    "prettier": "^3.10.1",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  },
+  "codegenConfig": {
+    "name": "RNOAuthKitSpec",
+    "type": "modules",
+    "jsSrcsDir": "types/codegen",
+    "outputDir": {
+      "android": "android/generated",
+      "ios": "ios/generated"
+    },
+    "android": {
+      "javaPackageName": "com.callocorp.oauthkit"
+    },
+    "ios": {
+      "modulesProvider": {
+        "NativeOAuthKit": "RCTOAuthKit"
+      }
+    }
+  }
+}

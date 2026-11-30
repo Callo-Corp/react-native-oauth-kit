@@ -1,0 +1,6 @@
+BasedOnStyle: Google
+ColumnLimit: 120
+IndentWidth: 2
+ObjCBlockIndentWidth: 2
+ObjCSpaceAfterProperty: true
+ObjCSpaceBeforeProtocolList: true

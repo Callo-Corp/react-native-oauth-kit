@@ -1,0 +1,145 @@
+name: Objective-C++
+
+on:
+  push:
+    paths:
+      - "ios/*.h"
+      - "ios/*.mm"
+      - "ios/*.swift"
+      - ".clang-format"
+      - "react-native-oauth-kit.podspec"
+      - "src/codegen/**"
+      - "scripts/copy-codegen-spec.js"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "tsconfig.build.json"
+      - "e2e/**"
+      - "scripts/find-ios-simulator.sh"
+      - ".github/workflows/objective-cpp.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: .github/workflows/objective-cpp.yml
+
+      - run: pip install clang-format==23.1.5
+
+      - run: clang-format --dry-run --Werror ios/*.h ios/*.mm
+
+  build:
+    runs-on: macos-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        linkage: [static, dynamic]
+
+    env:
+      REACT_NATIVE_VERSION: 0.88.1
+      BUNDLE_PATH: ${{ github.workspace }}/vendor/bundle
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 1G
+      HOMEBREW_NO_AUTO_UPDATE: 1
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: library
+
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10.28.2
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: library/pnpm-lock.yaml
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+
+      - run: brew install ccache
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.npm
+          key: npm-${{ runner.os }}-rn-${{ env.REACT_NATIVE_VERSION }}
+
+      - uses: actions/cache@v6
+        with:
+          path: ${{ env.BUNDLE_PATH }}
+          key: gems-${{ runner.os }}-ruby-3.3-rn-${{ env.REACT_NATIVE_VERSION }}
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/Library/Caches/CocoaPods
+          key: pods-${{ runner.os }}-rn-${{ env.REACT_NATIVE_VERSION }}
+
+      - uses: actions/cache@v6
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ccache-${{ runner.os }}-${{ matrix.linkage }}-rn-${{ env.REACT_NATIVE_VERSION }}-${{ github.sha }}
+          restore-keys: ccache-${{ runner.os }}-${{ matrix.linkage }}-rn-${{ env.REACT_NATIVE_VERSION }}-
+
+      - run: npx --yes @react-native-community/cli@20.2.0 init ExampleApp --version "$REACT_NATIVE_VERSION" --skip-install --skip-git-init
+
+      - run: sh library/e2e/prepare-app.sh ExampleApp
+
+      - run: bundle install && bundle exec pod install
+        working-directory: ExampleApp/ios
+        env:
+          USE_FRAMEWORKS: ${{ matrix.linkage }}
+          USE_CCACHE: 1
+
+      - run: |
+          simulator_id=$(sh library/scripts/find-ios-simulator.sh)
+
+          echo "E2E_DEVICE_ID=$simulator_id" >> "$GITHUB_ENV"
+          xcrun simctl boot "$simulator_id"
+
+      - run: ccache --zero-stats
+
+      - run: >
+          xcodebuild build
+          -workspace ExampleApp.xcworkspace
+          -scheme ExampleApp
+          -configuration Debug
+          -destination "id=$E2E_DEVICE_ID"
+          -derivedDataPath build
+          CODE_SIGNING_ALLOWED=NO
+        working-directory: ExampleApp/ios
+
+      - if: failure()
+        run: find ExampleApp/ios/build -name "react_native_oauth_kit-Swift.h" -exec cat {} \; || true
+
+      - run: ccache --show-stats
+
+      - run: |
+          app_path=build/Build/Products/Debug-iphonesimulator/ExampleApp.app
+
+          echo "E2E_APP_ID=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app_path/Info.plist")" >> "$GITHUB_ENV"
+          xcrun simctl bootstatus "$E2E_DEVICE_ID" -b
+          xcrun simctl install "$E2E_DEVICE_ID" "$app_path"
+        working-directory: ExampleApp/ios
+
+      - run: sh ../library/e2e/start-metro.sh
+        working-directory: ExampleApp
+
+      - run: node ../library/e2e/run.mjs ios
+        working-directory: ExampleApp
+
+      - if: failure()
+        run: cat ExampleApp/metro.log || true

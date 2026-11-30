@@ -1,0 +1,11 @@
+pluginManagement {
+  repositories {
+    google()
+    mavenCentral()
+    gradlePluginPortal()
+  }
+}
+
+rootProject.name = "react-native-oauth-kit"
+
+includeBuild("../node_modules/@react-native/gradle-plugin")
