@@ -1,6 +1,6 @@
 # TODO
 
-- [ ] Add `example/`, a bare React Native CLI app linked to the library with
+- [x] Add `example/`, a bare React Native CLI app linked to the library with
       `link:..`, to test the library on Android and iOS.
 - [ ] Implement complete Google sign in on Android and iOS, using Credential
       Manager with Sign in with Google (`androidx.credentials` and
