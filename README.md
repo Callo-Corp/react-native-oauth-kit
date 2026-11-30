@@ -113,28 +113,6 @@ The promise resolves a `GoogleSignInResult`:
 | `familyName` | `string \| null` | Family name.                                                   |
 | `photoUrl`   | `string \| null` | Profile picture URL.                                           |
 
-### Verify the ID token on the backend
-
-Use a Google library such as `google-auth-library` for Node.js:
-
-```ts
-import { OAuth2Client } from "google-auth-library";
-
-const client = new OAuth2Client();
-
-const ticket = await client.verifyIdToken({
-  idToken,
-  audience: "1234-web.apps.googleusercontent.com",
-});
-const payload = ticket.getPayload();
-
-if (payload?.nonce !== expectedNonce) {
-  throw new Error("Invalid nonce");
-}
-
-// payload.sub is the stable Google account ID. Use it, not the email, as the user key.
-```
-
 ### 5. Sign out
 
 ```ts
