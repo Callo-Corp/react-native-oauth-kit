@@ -7,7 +7,7 @@
 
 ## Oauth Google
 
-- [ ] Implement complete Google sign in on Android and iOS, using Credential
+- [x] Implement complete Google sign in on Android and iOS, using Credential
       Manager with Sign in with Google (`androidx.credentials` and
       `googleid`) on Android and the Google Sign-In SDK on iOS.
 

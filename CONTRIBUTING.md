@@ -66,3 +66,5 @@ Each language has its own workflow in `.github/workflows`:
 - `kotlin.yml`: ktlint through Spotless, Android lint and Robolectric unit tests.
 - `swift.yml`: `swift format lint --strict` and XCTest on an iOS simulator.
 - `objective-cpp.yml`: `clang-format --Werror` and a build of a new React Native app that installs the packed library, which compiles the podspec, the Swift module and the Objective-C++ glue for iOS.
+
+The Kotlin and Objective-C++ workflows also run the end-to-end test in `e2e/` on an Android emulator and an iOS simulator. `e2e/App.tsx` calls the library and reports each result to `e2e/run.mjs`, which asserts them. CI devices have no Google account, so the test checks argument validation, sign out and that a real sign in reaches Credential Manager (Android, closed with Back to get `E_CANCELLED`) or the URL scheme check (iOS).

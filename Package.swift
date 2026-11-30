@@ -8,9 +8,15 @@ let package = Package(
   products: [
     .library(name: "RNOAuthKit", targets: ["RNOAuthKit"])
   ],
+  dependencies: [
+    .package(url: "https://github.com/google/GoogleSignIn-iOS.git", from: "10.1.0")
+  ],
   targets: [
     .target(
       name: "RNOAuthKit",
+      dependencies: [
+        .product(name: "GoogleSignIn", package: "GoogleSignIn-iOS")
+      ],
       path: "ios",
       exclude: ["Tests", "RCTOAuthKit.h", "RCTOAuthKit.mm"],
       sources: ["OAuthKit.swift"]
