@@ -24,6 +24,16 @@ yarn add github:Callo-Corp/react-native-oauth-kit#v1.0.1
 pnpm add github:Callo-Corp/react-native-oauth-kit#v1.0.1
 ```
 
+The package is built on install by its `prepare` script. pnpm 10 only runs
+build scripts of dependencies listed in `onlyBuiltDependencies`, so with pnpm
+add it to your `package.json`:
+
+```json
+"pnpm": {
+  "onlyBuiltDependencies": ["@callo-corp/react-native-oauth-kit"]
+}
+```
+
 Then install the pods:
 
 ```sh
