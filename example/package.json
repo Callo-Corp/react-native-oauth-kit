@@ -11,9 +11,9 @@
   },
   "dependencies": {
     "@callo-corp/react-native-oauth-kit": "link:..",
+    "@react-native/new-app-screen": "0.88.1",
     "react": "19.3.0",
     "react-native": "0.88.1",
-    "@react-native/new-app-screen": "0.88.1",
     "react-native-safe-area-context": "^5.5.2"
   },
   "devDependencies": {
@@ -34,6 +34,7 @@
     "eslint": "^8.19.0",
     "jest": "^29.6.3",
     "prettier": "2.8.8",
+    "react-native-dotenv": "^5.0.0",
     "react-test-renderer": "19.3.0",
     "typescript": "^6.0.3"
   },

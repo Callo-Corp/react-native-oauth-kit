@@ -71,6 +71,8 @@ pnpm ios
 
 Run `pnpm build` again after changing `src/codegen/NativeOAuthKit.ts`.
 
+The example reads the OAuth client IDs from `example/.env` through [`react-native-dotenv`](https://github.com/goatandsheep/react-native-dotenv), imported as `@env`. Copy `example/.env.example` to `example/.env` and fill it in. `.env` is git-ignored, so client IDs never get committed. Babel inlines the values when it bundles, so restart Metro with `pnpm start --reset-cache` after changing them. The Android client is not needed in `.env`: Google matches it by package name and SHA-1. The reversed iOS client ID still goes in `example/ios/OAuthKitExample/Info.plist`, because a plist cannot read `.env`.
+
 ## Continuous integration
 
 Each language has its own workflow in `.github/workflows`:

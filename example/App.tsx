@@ -9,15 +9,11 @@ import {
   View,
 } from "react-native";
 import OAuthKit from "@callo-corp/react-native-oauth-kit";
+import { GOOGLE_IOS_CLIENT_ID, GOOGLE_WEB_CLIENT_ID } from "@env";
 import {
   SafeAreaProvider,
   useSafeAreaInsets,
 } from "react-native-safe-area-context";
-
-// Replace with the OAuth client IDs of your Google Cloud project.
-// See "Google" in the library README.
-const GOOGLE_WEB_CLIENT_ID = "YOUR_WEB_CLIENT_ID.apps.googleusercontent.com";
-const GOOGLE_IOS_CLIENT_ID = "YOUR_IOS_CLIENT_ID.apps.googleusercontent.com";
 
 function App() {
   const isDarkMode = useColorScheme() === "dark";
@@ -37,12 +33,18 @@ function AppContent() {
   const [output, setOutput] = useState("Not signed in");
 
   async function signIn() {
+    if (!GOOGLE_WEB_CLIENT_ID) {
+      setOutput("Set GOOGLE_WEB_CLIENT_ID in example/.env (see .env.example)");
+
+      return;
+    }
+
     setOutput("Signing in…");
 
     try {
       const result = await OAuthKit.google.signIn({
         webClientId: GOOGLE_WEB_CLIENT_ID,
-        iosClientId: GOOGLE_IOS_CLIENT_ID,
+        iosClientId: GOOGLE_IOS_CLIENT_ID || undefined,
       });
 
       setOutput(JSON.stringify(result, null, 2));

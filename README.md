@@ -177,9 +177,9 @@ Rejections are `Error`s with a `code` property, typed as `OAuthKitErrorCode`:
 
 ## Example app
 
-[`example/`](example) shows the full flow. Set `GOOGLE_WEB_CLIENT_ID` and
-`GOOGLE_IOS_CLIENT_ID` in `example/App.tsx` and the reversed iOS client ID in
-`example/ios/OAuthKitExample/Info.plist`, then follow
+[`example/`](example) shows the full flow. Copy `example/.env.example` to
+`example/.env`, fill in `GOOGLE_WEB_CLIENT_ID` and `GOOGLE_IOS_CLIENT_ID`, add the
+reversed iOS client ID to `example/ios/OAuthKitExample/Info.plist`, then follow
 [CONTRIBUTING.md](CONTRIBUTING.md#example-app) to run it.
 
 ## License
