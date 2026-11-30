@@ -1,6 +1,6 @@
 {
   "name": "@callo-corp/react-native-oauth-kit",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "OAuth sign in for React Native with support for multiple providers. TurboModule written in Kotlin (Android) and Swift (iOS).",
   "type": "commonjs",
