@@ -13,13 +13,7 @@ struct GoogleUser {
 }
 
 @objcMembers
-public final class OAuthKit: NSObject {
-  public static let errorInvalidArgument = "E_INVALID_ARGUMENT"
-  public static let errorInProgress = "E_IN_PROGRESS"
-  public static let errorCancelled = "E_CANCELLED"
-  public static let errorNoUI = "E_NO_UI"
-  public static let errorSignInFailed = "E_SIGN_IN_FAILED"
-
+public final class GoogleAuth: NSObject {
   typealias GoogleSignInHandler = (
     GIDConfiguration, UIViewController, String, @escaping (GoogleUser?, Error?) -> Void
   ) -> Void
@@ -28,7 +22,7 @@ public final class OAuthKit: NSObject {
   private let googleSignOut: () -> Void
   private let urlSchemes: [String]
 
-  private var isSigningInWithGoogle = false
+  private var isSigningIn = false
 
   public override convenience init() {
     self.init(
@@ -72,8 +66,8 @@ public final class OAuthKit: NSObject {
     self.urlSchemes = urlSchemes
   }
 
-  @objc(signInWithGoogleWithWebClientId:iosClientId:nonce:presentingViewController:resolve:reject:)
-  public func signInWithGoogle(
+  @objc(signInWithWebClientId:iosClientId:nonce:presentingViewController:resolve:reject:)
+  public func signIn(
     webClientId: String,
     iosClientId: String?,
     nonce: String?,
@@ -85,13 +79,13 @@ public final class OAuthKit: NSObject {
     let iosClientId = iosClientId?.trimmingCharacters(in: .whitespaces) ?? ""
 
     if webClientId.isEmpty {
-      reject(Self.errorInvalidArgument, "webClientId is required")
+      reject(OAuthKitError.invalidArgument, "webClientId is required")
 
       return
     }
 
     if iosClientId.isEmpty {
-      reject(Self.errorInvalidArgument, "iosClientId is required on iOS")
+      reject(OAuthKitError.invalidArgument, "iosClientId is required on iOS")
 
       return
     }
@@ -99,19 +93,19 @@ public final class OAuthKit: NSObject {
     let reversedClientId = iosClientId.split(separator: ".").reversed().joined(separator: ".")
 
     if !urlSchemes.contains(reversedClientId) {
-      reject(Self.errorInvalidArgument, "Add \(reversedClientId) to CFBundleURLSchemes in Info.plist")
+      reject(OAuthKitError.invalidArgument, "Add \(reversedClientId) to CFBundleURLSchemes in Info.plist")
 
       return
     }
 
     guard let presentingViewController else {
-      reject(Self.errorNoUI, "Google sign in needs a presented view controller")
+      reject(OAuthKitError.noUI, "Google sign in needs a presented view controller")
 
       return
     }
 
-    if isSigningInWithGoogle {
-      reject(Self.errorInProgress, "Google sign in is already in progress")
+    if isSigningIn {
+      reject(OAuthKitError.inProgress, "Google sign in is already in progress")
 
       return
     }
@@ -119,10 +113,10 @@ public final class OAuthKit: NSObject {
     let nonce = nonce ?? Self.createNonce()
     let configuration = GIDConfiguration(clientID: iosClientId, serverClientID: webClientId)
 
-    isSigningInWithGoogle = true
+    isSigningIn = true
 
     googleSignIn(configuration, presentingViewController, nonce) { user, error in
-      self.isSigningInWithGoogle = false
+      self.isSigningIn = false
 
       if let user {
         resolve([
@@ -141,16 +135,16 @@ public final class OAuthKit: NSObject {
       let nsError = error as NSError?
 
       if nsError?.domain == kGIDSignInErrorDomain && nsError?.code == GIDSignInError.canceled.rawValue {
-        reject(Self.errorCancelled, "Google sign in was cancelled")
+        reject(OAuthKitError.cancelled, "Google sign in was cancelled")
 
         return
       }
 
-      reject(Self.errorSignInFailed, error?.localizedDescription ?? "Google sign in failed")
+      reject(OAuthKitError.signInFailed, error?.localizedDescription ?? "Google sign in failed")
     }
   }
 
-  public func signOutFromGoogle() {
+  public func signOut() {
     googleSignOut()
   }
 

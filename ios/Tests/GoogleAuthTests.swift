@@ -4,7 +4,7 @@ import XCTest
 
 @testable import RNOAuthKit
 
-final class OAuthKitTests: XCTestCase {
+final class GoogleAuthTests: XCTestCase {
   private var configurations: [GIDConfiguration] = []
   private var nonces: [String] = []
   private var completions: [(GoogleUser?, Error?) -> Void] = []
@@ -24,8 +24,8 @@ final class OAuthKitTests: XCTestCase {
     rejection = nil
   }
 
-  private func createOAuthKit() -> OAuthKit {
-    return OAuthKit(
+  private func createGoogleAuth() -> GoogleAuth {
+    return GoogleAuth(
       googleSignIn: { configuration, _, nonce, completion in
         self.configurations.append(configuration)
         self.nonces.append(nonce)
@@ -39,13 +39,13 @@ final class OAuthKitTests: XCTestCase {
   }
 
   private func signIn(
-    _ oauthKit: OAuthKit,
+    _ google: GoogleAuth,
     webClientId: String = "web-client-id",
     iosClientId: String? = "ios-client-id.apps.googleusercontent.com",
     nonce: String? = nil,
     presentingViewController: UIViewController? = UIViewController()
   ) {
-    oauthKit.signInWithGoogle(
+    google.signIn(
       webClientId: webClientId,
       iosClientId: iosClientId,
       nonce: nonce,
@@ -60,7 +60,7 @@ final class OAuthKitTests: XCTestCase {
   }
 
   func testConfiguresGoogleSignInWithTheClientIdsAndTheGivenNonce() {
-    signIn(createOAuthKit(), webClientId: " web-client-id ", nonce: "server-nonce")
+    signIn(createGoogleAuth(), webClientId: " web-client-id ", nonce: "server-nonce")
 
     XCTAssertEqual(configurations.first?.clientID, "ios-client-id.apps.googleusercontent.com")
     XCTAssertEqual(configurations.first?.serverClientID, "web-client-id")
@@ -68,17 +68,17 @@ final class OAuthKitTests: XCTestCase {
   }
 
   func testGeneratesAUrlSafeNonceWhenNoneIsGiven() {
-    signIn(createOAuthKit())
+    signIn(createGoogleAuth())
 
     let nonce = nonces.first ?? ""
 
     XCTAssertEqual(nonce.count, 43)
     XCTAssertNil(nonce.rangeOfCharacter(from: CharacterSet(charactersIn: "+/=")))
-    XCTAssertNotEqual(OAuthKit.createNonce(), OAuthKit.createNonce())
+    XCTAssertNotEqual(GoogleAuth.createNonce(), GoogleAuth.createNonce())
   }
 
   func testResolvesTheGoogleUserAndTheNonce() {
-    signIn(createOAuthKit(), nonce: "nonce")
+    signIn(createGoogleAuth(), nonce: "nonce")
 
     completions.first?(
       GoogleUser(
@@ -102,21 +102,21 @@ final class OAuthKitTests: XCTestCase {
   }
 
   func testRejectsAnEmptyWebClientId() {
-    signIn(createOAuthKit(), webClientId: " ")
+    signIn(createGoogleAuth(), webClientId: " ")
 
     XCTAssertEqual(rejection?.code, "E_INVALID_ARGUMENT")
     XCTAssertTrue(configurations.isEmpty)
   }
 
   func testRejectsAMissingIosClientId() {
-    signIn(createOAuthKit(), iosClientId: nil)
+    signIn(createGoogleAuth(), iosClientId: nil)
 
     XCTAssertEqual(rejection?.code, "E_INVALID_ARGUMENT")
     XCTAssertTrue(configurations.isEmpty)
   }
 
   func testRejectsAnIosClientIdWhoseUrlSchemeIsNotRegistered() {
-    signIn(createOAuthKit(), iosClientId: "other-client-id.apps.googleusercontent.com")
+    signIn(createGoogleAuth(), iosClientId: "other-client-id.apps.googleusercontent.com")
 
     XCTAssertEqual(rejection?.code, "E_INVALID_ARGUMENT")
     XCTAssertEqual(
@@ -127,29 +127,29 @@ final class OAuthKitTests: XCTestCase {
   }
 
   func testRejectsWhenThereIsNoViewControllerToPresentFrom() {
-    signIn(createOAuthKit(), presentingViewController: nil)
+    signIn(createGoogleAuth(), presentingViewController: nil)
 
     XCTAssertEqual(rejection?.code, "E_NO_UI")
     XCTAssertTrue(configurations.isEmpty)
   }
 
   func testRejectsASecondSignInWhileOneIsInProgress() {
-    let oauthKit = createOAuthKit()
+    let google = createGoogleAuth()
 
-    signIn(oauthKit)
-    signIn(oauthKit)
+    signIn(google)
+    signIn(google)
 
     XCTAssertEqual(rejection?.code, "E_IN_PROGRESS")
     XCTAssertEqual(configurations.count, 1)
 
     completions.first?(nil, NSError(domain: kGIDSignInErrorDomain, code: GIDSignInError.canceled.rawValue))
-    signIn(oauthKit)
+    signIn(google)
 
     XCTAssertEqual(configurations.count, 2)
   }
 
   func testRejectsWithECancelledWhenTheUserCancels() {
-    signIn(createOAuthKit())
+    signIn(createGoogleAuth())
 
     completions.first?(nil, NSError(domain: kGIDSignInErrorDomain, code: GIDSignInError.canceled.rawValue))
 
@@ -157,7 +157,7 @@ final class OAuthKitTests: XCTestCase {
   }
 
   func testRejectsWithTheGoogleMessageWhenSignInFails() {
-    signIn(createOAuthKit())
+    signIn(createGoogleAuth())
 
     completions.first?(
       nil,
@@ -173,7 +173,7 @@ final class OAuthKitTests: XCTestCase {
   }
 
   func testSignsOutFromGoogle() {
-    createOAuthKit().signOutFromGoogle()
+    createGoogleAuth().signOut()
 
     XCTAssertEqual(signOutCount, 1)
   }

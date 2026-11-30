@@ -19,7 +19,7 @@ let package = Package(
       ],
       path: "ios",
       exclude: ["Tests", "RCTOAuthKit.h", "RCTOAuthKit.mm"],
-      sources: ["OAuthKit.swift"]
+      sources: ["OAuthKitError.swift", "Google"]
     ),
     .testTarget(
       name: "RNOAuthKitTests",

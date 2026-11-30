@@ -27,6 +27,19 @@ pnpm add github:Callo-Corp/react-native-oauth-kit#v<version>
 
 Only the files listed under `files` in `package.json` are installed: the compiled `dist/`, the type definitions with the codegen spec in `types/`, the Kotlin and Swift sources, the Objective-C++ glue, the Android manifest and the podspec. `scripts/`, the tests and the standalone Gradle and Swift Package files are not installed: they only serve contributors.
 
+## Project layout
+
+Each provider lives in its own folder on every platform, and the TurboModule only forwards calls to it:
+
+| Layer         | Shared                                                                                    | Google                                     |
+| ------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------ |
+| TypeScript    | `src/index.ts`, `src/types.ts`, `src/codegen/NativeOAuthKit.ts`                           | `src/google.ts`                            |
+| Kotlin        | `OAuthKitModule.kt`, `OAuthKitPackage.kt`, `OAuthKitError.kt` in `com.callocorp.oauthkit` | `com.callocorp.oauthkit.google.GoogleAuth` |
+| Swift         | `ios/OAuthKitError.swift`                                                                 | `ios/Google/GoogleAuth.swift`              |
+| Objective-C++ | `ios/RCTOAuthKit.h`, `ios/RCTOAuthKit.mm`                                                 |                                            |
+
+A new provider adds its methods to the codegen spec, a folder next to `google` on each platform, and one forwarding method per spec method in `OAuthKitModule.kt` and `RCTOAuthKit.mm`. List its Swift folder in `react-native-oauth-kit.podspec`, `Package.swift`, the `files` of `package.json` and the paths of `.github/workflows/objective-cpp.yml`.
+
 ## Scripts
 
 The `package.json` file contains various scripts for common tasks:

@@ -6,6 +6,7 @@ on:
       - "ios/*.h"
       - "ios/*.mm"
       - "ios/*.swift"
+      - "ios/Google/*.swift"
       - ".clang-format"
       - "react-native-oauth-kit.podspec"
       - "src/codegen/**"

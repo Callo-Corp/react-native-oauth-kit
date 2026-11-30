@@ -13,6 +13,7 @@
     "android/src/main",
     "dist",
     "ios/*.swift",
+    "ios/Google/*.swift",
     "ios/*.h",
     "ios/*.mm",
     "types",

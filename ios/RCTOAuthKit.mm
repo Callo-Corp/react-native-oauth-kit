@@ -9,7 +9,7 @@
 #endif
 
 @implementation RCTOAuthKit {
-  OAuthKit *_oauthKit;
+  GoogleAuth *_google;
 }
 
 + (NSString *)moduleName {
@@ -22,7 +22,7 @@
 
 - (instancetype)init {
   if (self = [super init]) {
-    _oauthKit = [OAuthKit new];
+    _google = [GoogleAuth new];
   }
 
   return self;
@@ -40,7 +40,7 @@
 - (void)signInWithGoogle:(JS::NativeOAuthKit::GoogleSignInOptions &)options
                  resolve:(RCTPromiseResolveBlock)resolve
                   reject:(RCTPromiseRejectBlock)reject {
-  [_oauthKit signInWithGoogleWithWebClientId:options.webClientId()
+  [_google signInWithWebClientId:options.webClientId()
       iosClientId:options.iosClientId()
       nonce:options.nonce()
       presentingViewController:RCTPresentedViewController()
@@ -53,7 +53,7 @@
 }
 
 - (void)signOutFromGoogle:(RCTPromiseResolveBlock)resolve reject:(RCTPromiseRejectBlock)reject {
-  [_oauthKit signOutFromGoogle];
+  [_google signOut];
 
   resolve(nil);
 }

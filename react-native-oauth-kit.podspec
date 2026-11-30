@@ -13,7 +13,7 @@ Pod::Spec.new do |s|
   s.platforms = { :ios => min_ios_version_supported }
   s.source = { :git => package["repository"]["url"], :tag => "v#{s.version}" }
 
-  s.source_files = "ios/*.{h,mm,swift}"
+  s.source_files = "ios/*.{h,mm,swift}", "ios/Google/*.swift"
   s.private_header_files = "ios/*.h"
   s.swift_version = "5.0"
   s.dependency "GoogleSignIn", "~> 10.1"

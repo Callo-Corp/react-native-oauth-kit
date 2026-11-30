@@ -1,19 +1,10 @@
-import NativeOAuthKit from "./codegen/NativeOAuthKit";
+import google from "./google";
 import type { OAuthKit } from "./types";
 
 export type * from "./types";
 
 const oauthKit: OAuthKit = {
-  google: {
-    signIn: options =>
-      NativeOAuthKit.signInWithGoogle({
-        webClientId: options.webClientId,
-        iosClientId: options.iosClientId ?? null,
-        nonce: options.nonce ?? null,
-      }),
-
-    signOut: () => NativeOAuthKit.signOutFromGoogle(),
-  },
+  google,
 };
 
 export default oauthKit;
