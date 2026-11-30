@@ -4,8 +4,6 @@ OAuth sign in for React Native with support for multiple providers through a
 single API. Built as a TurboModule (New Architecture) with **Kotlin** on Android
 and **Swift** on iOS.
 
-> This library is under active development. The API is not stable yet.
-
 | Provider | Android                                                                        | iOS                                                       |
 | -------- | ------------------------------------------------------------------------------ | --------------------------------------------------------- |
 | Google   | Credential Manager with Sign in with Google (`googleid` 1.2)                   | Google Sign-In SDK 10                                     |
