@@ -74,4 +74,8 @@
       }];
 }
 
+- (NSString *)createRandomString {
+  return [RandomString create];
+}
+
 @end

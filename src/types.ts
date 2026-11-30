@@ -37,4 +37,5 @@ export type OAuthKit = {
   apple: {
     signIn(options?: AppleSignInOptions): Promise<AppleSignInResult>;
   };
+  createRandomString(): string;
 };

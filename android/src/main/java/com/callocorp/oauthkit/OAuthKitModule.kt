@@ -26,6 +26,8 @@ class OAuthKitModule(
     apple.signIn(reactApplicationContext.currentActivity, options, promise)
   }
 
+  override fun createRandomString(): String = com.callocorp.oauthkit.createRandomString()
+
   override fun invalidate() {
     google.cancel()
     apple.cancel()

@@ -55,7 +55,7 @@ public final class AppleAuth: NSObject, ASAuthorizationControllerDelegate,
       return
     }
 
-    let nonce = nonce ?? createRandomString()
+    let nonce = nonce ?? RandomString.create()
 
     let request = ASAuthorizationAppleIDProvider().createRequest()
     request.requestedScopes = [.fullName, .email]

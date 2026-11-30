@@ -5,6 +5,7 @@ import OAuthKit, { type GoogleSignInResult } from "../src/index";
 const nativeModule = vi.hoisted(() => ({
   signInWithGoogle: vi.fn(),
   signOutFromGoogle: vi.fn(async () => {}),
+  createRandomString: vi.fn(() => "random"),
 }));
 
 vi.mock("react-native", () => ({
@@ -69,5 +70,10 @@ describe("index.ts", () => {
     await OAuthKit.google.signOut();
 
     expect(nativeModule.signOutFromGoogle).toHaveBeenCalledTimes(1);
+  });
+
+  it("should create a random string natively", () => {
+    expect(OAuthKit.createRandomString()).toBe("random");
+    expect(nativeModule.createRandomString).toHaveBeenCalledTimes(1);
   });
 });

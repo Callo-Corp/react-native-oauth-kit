@@ -11,6 +11,15 @@ function unsupported(): Promise<never> {
   return Promise.reject(error);
 }
 
+function createRandomString(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(32));
+
+  return btoa(String.fromCharCode(...bytes))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+}
+
 const oauthKit: OAuthKit = {
   google: {
     signIn: unsupported,
@@ -19,6 +28,7 @@ const oauthKit: OAuthKit = {
   apple: {
     signIn: unsupported,
   },
+  createRandomString,
 };
 
 export default oauthKit;

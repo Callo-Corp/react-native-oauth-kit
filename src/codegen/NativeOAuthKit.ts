@@ -43,6 +43,7 @@ export interface Spec extends TurboModule {
   signInWithGoogle(options: GoogleSignInOptions): Promise<GoogleSignInResult>;
   signOutFromGoogle(): Promise<void>;
   signInWithApple(options: AppleSignInOptions): Promise<AppleSignInResult>;
+  createRandomString(): string;
 }
 
 export default TurboModuleRegistry.getEnforcing<Spec>("NativeOAuthKit");

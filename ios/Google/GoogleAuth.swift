@@ -109,7 +109,7 @@ public final class GoogleAuth: NSObject {
       return
     }
 
-    let nonce = nonce ?? createRandomString()
+    let nonce = nonce ?? RandomString.create()
     let configuration = GIDConfiguration(clientID: iosClientId, serverClientID: webClientId)
 
     isSigningIn = true

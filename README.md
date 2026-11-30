@@ -209,6 +209,19 @@ before resolving.
 There is no `signOut` for Apple: Apple keeps no session in the app. The user
 revokes access in the Apple Account settings.
 
+## Random strings
+
+`createRandomString` returns 43 URL-safe characters (`A-Z`, `a-z`, `0-9`, `-`,
+`_`) built from 32 bytes of the platform's secure random generator, the same
+one the library uses for nonces, `state` and PKCE verifiers. It is synchronous,
+so it also works for IDs:
+
+```ts
+import OAuthKit from "@callo-corp/react-native-oauth-kit";
+
+const nonce = OAuthKit.createRandomString();
+```
+
 ## Error codes
 
 Rejections are `Error`s with a `code` property, typed as `OAuthKitErrorCode`:

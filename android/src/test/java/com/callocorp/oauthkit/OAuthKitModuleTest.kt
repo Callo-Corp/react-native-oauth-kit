@@ -59,6 +59,11 @@ class OAuthKitModuleTest {
   }
 
   @Test
+  fun `creates a url safe random string`() {
+    assertTrue(module.createRandomString().matches(Regex("^[A-Za-z0-9_-]{43}$")))
+  }
+
+  @Test
   fun `registers the TurboModule in the package`() {
     val provider = OAuthKitPackage().getReactModuleInfoProvider()
 

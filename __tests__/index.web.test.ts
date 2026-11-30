@@ -20,4 +20,12 @@ describe("index.web.ts", () => {
       code: "E_UNSUPPORTED",
     });
   });
+
+  it("should create unique url safe random strings from 32 bytes", () => {
+    const first = OAuthKit.createRandomString();
+    const second = OAuthKit.createRandomString();
+
+    expect(first).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(first).not.toBe(second);
+  });
 });
