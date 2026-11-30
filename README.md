@@ -166,6 +166,10 @@ Rejections are `Error`s with a `code` property, typed as `OAuthKitErrorCode`:
   correctly"**: no Android client matches the package name and the SHA-1 of the
   key that signed the installed build, or `webClientId` is not a Web
   application client of the same project.
+- **Android `E_CANCELLED` right after choosing an account**: Google Play
+  services reports a client it does not recognise as a cancellation (logcat
+  shows `[16] Account reauth failed`). Check the same client ID and SHA-1
+  setup as above.
 - **iOS `E_INVALID_ARGUMENT` naming a URL scheme**: add that scheme to
   `CFBundleURLSchemes` as shown above.
 - **The ID token is rejected by the backend**: verify it with the Web client ID
