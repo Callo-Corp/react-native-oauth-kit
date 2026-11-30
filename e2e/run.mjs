@@ -132,6 +132,44 @@ async function testGoogleSignIn() {
   );
 }
 
+async function testAppleSignIn() {
+  if (platform === "android") {
+    const invalidArgument = await waitForEvent(
+      "appleInvalidArgument",
+      EVENT_TIMEOUT_MS,
+    );
+
+    assert(
+      invalidArgument.payload.code === "E_INVALID_ARGUMENT",
+      "Apple sign in without Android options is not rejected with E_INVALID_ARGUMENT",
+    );
+  }
+
+  await waitForEvent("appleSignInStarted", EVENT_TIMEOUT_MS);
+
+  // Android opens the Apple authorization page in an Auth Tab, or rejects
+  // with E_UNSUPPORTED when the emulator browser has no Auth Tab. Leaving the
+  // page must reject with E_CANCELLED. The iOS simulator has no Apple Account
+  // and the app has no Sign in with Apple entitlement, so the system rejects.
+  await new Promise(resolve => setTimeout(resolve, 10000));
+
+  const signIn = await waitForEvent("appleSignIn", EVENT_TIMEOUT_MS, () => {
+    if (platform === "android") {
+      run("adb", ["shell", "input", "keyevent", "KEYCODE_BACK"]);
+    }
+  });
+
+  const expectedCodes =
+    platform === "android"
+      ? ["E_CANCELLED", "E_UNSUPPORTED"]
+      : ["E_SIGN_IN_FAILED", "E_CANCELLED"];
+
+  assert(
+    expectedCodes.includes(signIn.payload.code),
+    `unexpected Apple sign in rejection ${JSON.stringify(signIn.payload)}`,
+  );
+}
+
 const server = startEventServer();
 
 let exitCode = 0;
@@ -140,6 +178,7 @@ try {
   launchApp();
 
   await testGoogleSignIn();
+  await testAppleSignIn();
 
   console.log(`End-to-end test passed on ${platform}`);
 } catch (error) {

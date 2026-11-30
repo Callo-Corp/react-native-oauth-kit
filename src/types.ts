@@ -1,11 +1,20 @@
-import type { GoogleSignInResult } from "./codegen/NativeOAuthKit";
+import type {
+  AppleAndroidOptions,
+  AppleSignInResult,
+  GoogleSignInResult,
+} from "./codegen/NativeOAuthKit";
 
-export type { GoogleSignInResult };
+export type { AppleAndroidOptions, AppleSignInResult, GoogleSignInResult };
 
 export type GoogleSignInOptions = {
   webClientId: string;
   iosClientId?: string;
   nonce?: string;
+};
+
+export type AppleSignInOptions = {
+  nonce?: string;
+  android?: AppleAndroidOptions;
 };
 
 export type OAuthKitErrorCode =
@@ -24,5 +33,8 @@ export type OAuthKit = {
   google: {
     signIn(options: GoogleSignInOptions): Promise<GoogleSignInResult>;
     signOut(): Promise<void>;
+  };
+  apple: {
+    signIn(options?: AppleSignInOptions): Promise<AppleSignInResult>;
   };
 };

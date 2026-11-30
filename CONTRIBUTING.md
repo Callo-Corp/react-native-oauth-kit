@@ -31,12 +31,12 @@ Only the files listed under `files` in `package.json` are installed: the compile
 
 Each provider lives in its own folder on every platform, and the TurboModule only forwards calls to it:
 
-| Layer         | Shared                                                                                    | Google                                     |
-| ------------- | ----------------------------------------------------------------------------------------- | ------------------------------------------ |
-| TypeScript    | `src/index.ts`, `src/types.ts`, `src/codegen/NativeOAuthKit.ts`                           | `src/google.ts`                            |
-| Kotlin        | `OAuthKitModule.kt`, `OAuthKitPackage.kt`, `OAuthKitError.kt` in `com.callocorp.oauthkit` | `com.callocorp.oauthkit.google.GoogleAuth` |
-| Swift         | `ios/OAuthKitError.swift`                                                                 | `ios/Google/GoogleAuth.swift`              |
-| Objective-C++ | `ios/RCTOAuthKit.h`, `ios/RCTOAuthKit.mm`                                                 |                                            |
+| Layer         | Shared                                                                                                       | Google                                     | Apple                                    |
+| ------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------ | ---------------------------------------- |
+| TypeScript    | `src/index.ts`, `src/types.ts`, `src/codegen/NativeOAuthKit.ts`                                              | `src/google.ts`                            | `src/apple.ts`                           |
+| Kotlin        | `OAuthKitModule.kt`, `OAuthKitPackage.kt`, `OAuthKitError.kt`, `RandomString.kt` in `com.callocorp.oauthkit` | `com.callocorp.oauthkit.google.GoogleAuth` | `com.callocorp.oauthkit.apple.AppleAuth` |
+| Swift         | `ios/OAuthKitError.swift`, `ios/RandomString.swift`                                                          | `ios/Google/GoogleAuth.swift`              | `ios/Apple/AppleAuth.swift`              |
+| Objective-C++ | `ios/RCTOAuthKit.h`, `ios/RCTOAuthKit.mm`                                                                    |                                            |                                          |
 
 A new provider adds its methods to the codegen spec, a folder next to `google` on each platform, and one forwarding method per spec method in `OAuthKitModule.kt` and `RCTOAuthKit.mm`. List its Swift folder in `react-native-oauth-kit.podspec`, `Package.swift`, the `files` of `package.json` and the paths of `.github/workflows/objective-cpp.yml`.
 
@@ -82,4 +82,4 @@ Each language has its own workflow in `.github/workflows`:
 - `swift.yml`: `swift format lint --strict` and XCTest on an iOS simulator.
 - `objective-cpp.yml`: `clang-format --Werror` and a build of a new React Native app that installs the packed library, which compiles the podspec, the Swift module and the Objective-C++ glue for iOS.
 
-The Kotlin and Objective-C++ workflows also run the end-to-end test in `e2e/` on an Android emulator and an iOS simulator. `e2e/App.tsx` calls the library and reports each result to `e2e/run.mjs`, which asserts them. CI devices have no Google account, so the test checks argument validation, sign out and that a real sign in reaches Credential Manager (Android, closed with Back to get `E_CANCELLED`) or the URL scheme check (iOS).
+The Kotlin and Objective-C++ workflows also run the end-to-end test in `e2e/` on an Android emulator and an iOS simulator. `e2e/App.tsx` calls the library and reports each result to `e2e/run.mjs`, which asserts them. CI devices have no Google or Apple account, so the test checks argument validation, Google sign out, that a real Google sign in reaches Credential Manager (Android, closed with Back to get `E_CANCELLED`) or the URL scheme check (iOS), and that Apple sign in opens the Auth Tab (Android, `E_CANCELLED` after Back, or `E_UNSUPPORTED` when the emulator browser is too old for Auth Tab) or reaches the system sheet (iOS).

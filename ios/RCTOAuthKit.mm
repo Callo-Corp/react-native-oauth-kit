@@ -10,6 +10,7 @@
 
 @implementation RCTOAuthKit {
   GoogleAuth *_google;
+  AppleAuth *_apple;
 }
 
 + (NSString *)moduleName {
@@ -23,6 +24,7 @@
 - (instancetype)init {
   if (self = [super init]) {
     _google = [GoogleAuth new];
+    _apple = [AppleAuth new];
   }
 
   return self;
@@ -56,6 +58,19 @@
   [_google signOut];
 
   resolve(nil);
+}
+
+- (void)signInWithApple:(JS::NativeOAuthKit::AppleSignInOptions &)options
+                resolve:(RCTPromiseResolveBlock)resolve
+                 reject:(RCTPromiseRejectBlock)reject {
+  [_apple signInWithNonce:options.nonce()
+      presentationAnchor:RCTKeyWindow()
+      resolve:^(NSDictionary<NSString *, id> *result) {
+        resolve(result);
+      }
+      reject:^(NSString *code, NSString *message) {
+        reject(code, message, nil);
+      }];
 }
 
 @end

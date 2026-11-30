@@ -1,5 +1,6 @@
 package com.callocorp.oauthkit
 
+import com.callocorp.oauthkit.apple.AppleAuth
 import com.callocorp.oauthkit.google.GoogleAuth
 import com.facebook.react.bridge.BridgeReactContext
 import com.facebook.react.bridge.JavaOnlyMap
@@ -17,7 +18,8 @@ class OAuthKitModuleTest {
 
   private val reactContext = BridgeReactContext(RuntimeEnvironment.getApplication())
   private val google = mock(GoogleAuth::class.java)
-  private val module = OAuthKitModule(reactContext, google)
+  private val apple = mock(AppleAuth::class.java)
+  private val module = OAuthKitModule(reactContext, google, apple)
 
   @Test
   fun `delegates Google sign in with the current activity`() {
@@ -39,10 +41,21 @@ class OAuthKitModuleTest {
   }
 
   @Test
-  fun `cancels the pending Google sign in when invalidated`() {
+  fun `delegates Apple sign in with the current activity`() {
+    val options = JavaOnlyMap()
+    val promise = TestPromise()
+
+    module.signInWithApple(options, promise)
+
+    verify(apple).signIn(null, options, promise)
+  }
+
+  @Test
+  fun `cancels the pending sign ins when invalidated`() {
     module.invalidate()
 
     verify(google).cancel()
+    verify(apple).cancel()
   }
 
   @Test

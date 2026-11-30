@@ -16,6 +16,9 @@ const oauthKit: OAuthKit = {
     signIn: unsupported,
     signOut: unsupported,
   },
+  apple: {
+    signIn: unsupported,
+  },
 };
 
 export default oauthKit;

@@ -23,7 +23,6 @@ import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -94,15 +93,6 @@ class GoogleAuthTest {
     val option = credentialRequest.credentialOptions.single() as GetSignInWithGoogleOption
 
     assertTrue(option.nonce!!.matches(NONCE_PATTERN))
-  }
-
-  @Test
-  fun `generates unique url safe nonces`() {
-    val firstNonce = createNonce()
-    val secondNonce = createNonce()
-
-    assertTrue(firstNonce.matches(NONCE_PATTERN))
-    assertNotEquals(firstNonce, secondNonce)
   }
 
   @Test

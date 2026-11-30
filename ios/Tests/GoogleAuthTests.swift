@@ -74,7 +74,7 @@ final class GoogleAuthTests: XCTestCase {
 
     XCTAssertEqual(nonce.count, 43)
     XCTAssertNil(nonce.rangeOfCharacter(from: CharacterSet(charactersIn: "+/=")))
-    XCTAssertNotEqual(GoogleAuth.createNonce(), GoogleAuth.createNonce())
+    XCTAssertNotEqual(createRandomString(), createRandomString())
   }
 
   func testResolvesTheGoogleUserAndTheNonce() {

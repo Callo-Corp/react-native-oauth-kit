@@ -14,4 +14,10 @@ describe("index.web.ts", () => {
       code: "E_UNSUPPORTED",
     });
   });
+
+  it("should reject Apple sign in as unsupported", async () => {
+    await expect(OAuthKit.apple.signIn()).rejects.toMatchObject({
+      code: "E_UNSUPPORTED",
+    });
+  });
 });

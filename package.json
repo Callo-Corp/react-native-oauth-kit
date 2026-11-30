@@ -14,6 +14,7 @@
     "dist",
     "ios/*.swift",
     "ios/Google/*.swift",
+    "ios/Apple/*.swift",
     "ios/*.h",
     "ios/*.mm",
     "types",

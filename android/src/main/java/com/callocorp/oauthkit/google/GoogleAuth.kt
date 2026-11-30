@@ -3,7 +3,6 @@ package com.callocorp.oauthkit.google
 import android.app.Activity
 import android.content.Context
 import android.os.CancellationSignal
-import android.util.Base64
 import androidx.core.content.ContextCompat
 import androidx.credentials.ClearCredentialStateRequest
 import androidx.credentials.CredentialManager
@@ -16,6 +15,7 @@ import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
 import com.callocorp.oauthkit.OAuthKitError
+import com.callocorp.oauthkit.createRandomString
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReadableMap
@@ -23,7 +23,6 @@ import com.facebook.react.bridge.WritableMap
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
-import java.security.SecureRandom
 
 class GoogleAuth(
   private val context: Context,
@@ -54,7 +53,7 @@ class GoogleAuth(
       return
     }
 
-    val nonce = options.getString("nonce") ?: createNonce()
+    val nonce = options.getString("nonce") ?: createRandomString()
 
     val request = GetCredentialRequest.Builder()
       .addCredentialOption(GetSignInWithGoogleOption.Builder(webClientId).setNonce(nonce).build())
@@ -141,16 +140,6 @@ class GoogleAuth(
     signInCancellation?.cancel()
     signInCancellation = null
   }
-}
-
-private const val NONCE_BYTE_COUNT = 32
-
-internal fun createNonce(): String {
-  val bytes = ByteArray(NONCE_BYTE_COUNT)
-
-  SecureRandom().nextBytes(bytes)
-
-  return Base64.encodeToString(bytes, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
 }
 
 internal fun writeGoogleSignInResult(

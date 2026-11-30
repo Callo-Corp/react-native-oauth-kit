@@ -13,7 +13,7 @@
 
 ## Oauth Apple
 
-- [ ] Implement complete Apple sign in on Android and iOS, using
+- [x] Implement complete Apple sign in on Android and iOS, using
       `ASAuthorizationAppleIDProvider` from AuthenticationServices on iOS and the
       Sign in with Apple web flow with PKCE through Auth Tab (`androidx.browser`)
       on Android.

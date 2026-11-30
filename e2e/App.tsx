@@ -42,6 +42,30 @@ async function runEndToEndTest() {
   } catch (error) {
     report("signIn", toPayload(error));
   }
+
+  if (Platform.OS === "android") {
+    try {
+      await OAuthKit.apple.signIn();
+      report("error", "Apple sign in without Android options was accepted");
+    } catch (error) {
+      report("appleInvalidArgument", toPayload(error));
+    }
+  }
+
+  report("appleSignInStarted", null);
+
+  try {
+    const result = await OAuthKit.apple.signIn({
+      android: {
+        serviceId: "com.callocorp.oauthkit.e2e",
+        redirectUri: "https://example.com/apple/callback",
+        callbackScheme: "oauthkite2e",
+      },
+    });
+    report("error", `Apple sign in resolved ${JSON.stringify(result)}`);
+  } catch (error) {
+    report("appleSignIn", toPayload(error));
+  }
 }
 
 export default function App() {

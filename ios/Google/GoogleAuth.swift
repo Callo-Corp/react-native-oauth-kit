@@ -1,6 +1,5 @@
 import Foundation
 import GoogleSignIn
-import Security
 import UIKit
 
 struct GoogleUser {
@@ -110,7 +109,7 @@ public final class GoogleAuth: NSObject {
       return
     }
 
-    let nonce = nonce ?? Self.createNonce()
+    let nonce = nonce ?? createRandomString()
     let configuration = GIDConfiguration(clientID: iosClientId, serverClientID: webClientId)
 
     isSigningIn = true
@@ -158,16 +157,5 @@ public final class GoogleAuth: NSObject {
     return urlTypes.flatMap { urlType in
       urlType["CFBundleURLSchemes"] as? [String] ?? []
     }
-  }
-
-  static func createNonce() -> String {
-    var bytes = [UInt8](repeating: 0, count: 32)
-
-    _ = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
-
-    return Data(bytes).base64EncodedString()
-      .replacingOccurrences(of: "+", with: "-")
-      .replacingOccurrences(of: "/", with: "_")
-      .replacingOccurrences(of: "=", with: "")
   }
 }

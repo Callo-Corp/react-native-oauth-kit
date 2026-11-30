@@ -17,9 +17,32 @@ export type GoogleSignInResult = {
   photoUrl: string | null;
 };
 
+export type AppleAndroidOptions = {
+  serviceId: string;
+  redirectUri: string;
+  callbackScheme: string;
+};
+
+export type AppleSignInOptions = {
+  nonce: string | null;
+  android: AppleAndroidOptions | null;
+};
+
+export type AppleSignInResult = {
+  idToken: string;
+  authorizationCode: string;
+  nonce: string;
+  user: string;
+  email: string | null;
+  givenName: string | null;
+  familyName: string | null;
+  codeVerifier: string | null;
+};
+
 export interface Spec extends TurboModule {
   signInWithGoogle(options: GoogleSignInOptions): Promise<GoogleSignInResult>;
   signOutFromGoogle(): Promise<void>;
+  signInWithApple(options: AppleSignInOptions): Promise<AppleSignInResult>;
 }
 
 export default TurboModuleRegistry.getEnforcing<Spec>("NativeOAuthKit");

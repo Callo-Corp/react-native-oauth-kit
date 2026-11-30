@@ -1,6 +1,7 @@
 import { useState } from "react";
 import {
   Button,
+  Platform,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -9,7 +10,13 @@ import {
   View,
 } from "react-native";
 import OAuthKit from "@callo-corp/react-native-oauth-kit";
-import { GOOGLE_IOS_CLIENT_ID, GOOGLE_WEB_CLIENT_ID } from "@env";
+import {
+  APPLE_CALLBACK_SCHEME,
+  APPLE_REDIRECT_URI,
+  APPLE_SERVICE_ID,
+  GOOGLE_IOS_CLIENT_ID,
+  GOOGLE_WEB_CLIENT_ID,
+} from "@env";
 import {
   SafeAreaProvider,
   useSafeAreaInsets,
@@ -55,6 +62,35 @@ function AppContent() {
     }
   }
 
+  async function signInWithApple() {
+    if (
+      Platform.OS === "android" &&
+      (!APPLE_SERVICE_ID || APPLE_SERVICE_ID.startsWith("YOUR_"))
+    ) {
+      setOutput("Set the APPLE_* variables in example/.env (see .env.example)");
+
+      return;
+    }
+
+    setOutput("Signing in…");
+
+    try {
+      const result = await OAuthKit.apple.signIn({
+        android: {
+          serviceId: APPLE_SERVICE_ID ?? "",
+          redirectUri: APPLE_REDIRECT_URI ?? "",
+          callbackScheme: APPLE_CALLBACK_SCHEME ?? "",
+        },
+      });
+
+      setOutput(JSON.stringify(result, null, 2));
+    } catch (error) {
+      const { code, message } = error as { code?: string; message: string };
+
+      setOutput(`${code}: ${message}`);
+    }
+  }
+
   async function signOut() {
     try {
       await OAuthKit.google.signOut();
@@ -83,7 +119,8 @@ function AppContent() {
 
       <View style={styles.buttons}>
         <Button title="Sign in with Google" onPress={signIn} />
-        <Button title="Sign out" onPress={signOut} />
+        <Button title="Sign in with Apple" onPress={signInWithApple} />
+        <Button title="Sign out from Google" onPress={signOut} />
       </View>
 
       <ScrollView>
