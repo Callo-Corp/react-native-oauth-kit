@@ -85,20 +85,20 @@ class GoogleAuth(
         }
       }
 
-      override fun onError(error: GetCredentialException) {
+      override fun onError(e: GetCredentialException) {
         signInCancellation = null
 
-        when (error) {
+        when (e) {
           is GetCredentialCancellationException -> {
-            promise.reject(OAuthKitError.CANCELLED, "Google sign in was cancelled", error)
+            promise.reject(OAuthKitError.CANCELLED, "Google sign in was cancelled", e)
           }
 
           is NoCredentialException -> {
-            promise.reject(OAuthKitError.NO_CREDENTIAL, "No Google account is available on this device", error)
+            promise.reject(OAuthKitError.NO_CREDENTIAL, "No Google account is available on this device", e)
           }
 
           else -> {
-            promise.reject(OAuthKitError.SIGN_IN_FAILED, error.message ?: "Google sign in failed", error)
+            promise.reject(OAuthKitError.SIGN_IN_FAILED, e.message ?: "Google sign in failed", e)
           }
         }
       }
@@ -129,8 +129,8 @@ class GoogleAuth(
           promise.resolve(null)
         }
 
-        override fun onError(error: ClearCredentialException) {
-          promise.reject(OAuthKitError.SIGN_OUT_FAILED, error.message ?: "Google sign out failed", error)
+        override fun onError(e: ClearCredentialException) {
+          promise.reject(OAuthKitError.SIGN_OUT_FAILED, e.message ?: "Google sign out failed", e)
         }
       }
     )
