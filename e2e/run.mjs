@@ -1,4 +1,5 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
+import { createWriteStream } from "node:fs";
 import http from "node:http";
 
 const platform = process.argv[2];
@@ -13,7 +14,14 @@ const events = [];
 function run(command, args) {
   console.log(`$ ${command} ${args.join(" ")}`);
 
-  return execFileSync(command, args, { encoding: "utf8" });
+  const output = execFileSync(command, args, {
+    encoding: "utf8",
+    timeout: 30000,
+  });
+
+  console.log(output.trim());
+
+  return output;
 }
 
 function assert(condition, message) {
@@ -54,7 +62,7 @@ async function waitForEvent(name, timeoutMs, onTick = () => {}) {
   throw new Error(`Timed out waiting for ${name}`);
 }
 
-function startEventServer() {
+async function startEventServer() {
   const server = http.createServer((request, response) => {
     let body = "";
 
@@ -72,7 +80,10 @@ function startEventServer() {
     });
   });
 
-  server.listen(8099);
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(8099, resolve);
+  });
 
   return server;
 }
@@ -81,7 +92,20 @@ function launchApp() {
   if (platform === "android") {
     run("adb", ["reverse", "tcp:8081", "tcp:8081"]);
     run("adb", ["reverse", "tcp:8099", "tcp:8099"]);
-    run("adb", ["shell", "am", "start", "-W", "-n", `${appID}/.MainActivity`]);
+    const launch = run("adb", [
+      "shell",
+      "am",
+      "start",
+      "-W",
+      "-n",
+      `${appID}/.MainActivity`,
+    ]);
+
+    assert(/Status: ok/.test(launch), `Android app failed to start: ${launch}`);
+    assert(
+      run("adb", ["shell", "pidof", appID]).trim(),
+      "Android app process is not running",
+    );
 
     return;
   }
@@ -92,7 +116,7 @@ function launchApp() {
 async function testGoogleSignIn() {
   const invalidArgument = await waitForEvent(
     "invalidArgument",
-    FIRST_EVENT_TIMEOUT_MS,
+    EVENT_TIMEOUT_MS,
   );
 
   assert(
@@ -170,12 +194,33 @@ async function testAppleSignIn() {
   );
 }
 
-const server = startEventServer();
+const server = await startEventServer();
+const logcatFile =
+  platform === "android" ? createWriteStream("logcat.log") : null;
+const logcat =
+  platform === "android"
+    ? spawn("adb", ["logcat", "-v", "threadtime"], {
+        stdio: ["ignore", "pipe", "pipe"],
+      })
+    : null;
+const logcatClosed = logcat
+  ? new Promise(resolve => logcat.once("close", resolve))
+  : null;
+
+if (logcat) {
+  logcat.on("error", error => {
+    console.error(`Failed to capture logcat: ${error.message}`);
+  });
+  logcat.stdout.pipe(logcatFile, { end: false });
+  logcat.stderr.pipe(logcatFile, { end: false });
+}
 
 let exitCode = 0;
 
 try {
   launchApp();
+
+  await waitForEvent("ready", FIRST_EVENT_TIMEOUT_MS);
 
   await testGoogleSignIn();
   await testAppleSignIn();
@@ -188,20 +233,30 @@ try {
   console.error(JSON.stringify(events, null, 2));
 
   if (platform === "android") {
-    console.error(
-      run("adb", [
-        "logcat",
-        "-d",
-        "-t",
-        "500",
-        "-v",
-        "time",
-        "*:W",
-        "ReactNativeJS:V",
-      ]),
-    );
+    try {
+      console.error(
+        run("adb", [
+          "logcat",
+          "-d",
+          "-t",
+          "2000",
+          "-v",
+          "time",
+          "*:W",
+          "ReactNativeJS:V",
+        ]),
+      );
+    } catch (diagnosticError) {
+      console.error(`Failed to read logcat: ${diagnosticError.message}`);
+    }
   }
 } finally {
+  if (logcat) {
+    logcat.kill();
+    await logcatClosed;
+    await new Promise(resolve => logcatFile.end(resolve));
+  }
+
   server.close();
 }
 

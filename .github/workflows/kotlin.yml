@@ -53,6 +53,7 @@ jobs:
 
   e2e:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     env:
       REACT_NATIVE_VERSION: 0.88.1
@@ -95,9 +96,20 @@ jobs:
           api-level: 34
           arch: x86_64
           target: google_apis
+          profile: pixel_6
           disable-animations: true
           working-directory: ExampleApp
           script: adb install -r android/app/build/outputs/apk/debug/app-debug.apk && sh ../library/e2e/start-metro.sh && node ../library/e2e/run.mjs android
 
       - if: failure()
         run: cat ExampleApp/metro.log || true
+
+      - name: Upload E2E logs
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: android-e2e-logs
+          path: |
+            ExampleApp/metro.log
+            ExampleApp/logcat.log
+          if-no-files-found: ignore

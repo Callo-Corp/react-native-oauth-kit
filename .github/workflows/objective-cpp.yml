@@ -137,7 +137,7 @@ jobs:
           xcrun simctl install "$E2E_DEVICE_ID" "$app_path"
         working-directory: ExampleApp/ios
 
-      - run: sh ../library/e2e/start-metro.sh
+      - run: sh ../library/e2e/start-metro.sh ios
         working-directory: ExampleApp
 
       - run: node ../library/e2e/run.mjs ios

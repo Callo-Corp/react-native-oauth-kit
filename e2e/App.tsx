@@ -70,6 +70,8 @@ async function runEndToEndTest() {
 
 export default function App() {
   useEffect(() => {
+    report("ready", { platform: Platform.OS });
+
     runEndToEndTest().catch(error => {
       report("error", error instanceof Error ? error.message : error);
     });
